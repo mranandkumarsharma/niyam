@@ -1,0 +1,43 @@
+# Golden questions: what people type, and the document(s) a good result list must contain.
+# One JSON object per line: {"query": "...", "expect": ["document id or reference number", ...]}.
+# Grow this toward 200 real questions; run `niyam eval --api URL -v` before and after ranking changes.
+{"query": "special rupee vostro account", "expect": ["rbi-13581"]}
+{"query": "stock broker regulations 2026", "expect": ["sebi-98974"]}
+{"query": "NPA classification and provisioning for commercial banks", "expect": ["rbi-13400"]}
+{"query": "AIF master circular", "expect": ["sebi-101817"]}
+{"query": "master circular for mutual funds", "expect": ["sebi-100491"]}
+{"query": "credit risk standardised approach capital charge banks", "expect": ["rbi-13399"]}
+{"query": "concentration risk rural co-operative banks", "expect": ["rbi-13783"]}
+{"query": "registrar and share transfer agent master circular", "expect": ["sebi-99567"]}
+{"query": "depository receipts on InvIT units", "expect": ["sebi-105557"]}
+{"query": "debenture trustees master circular", "expect": ["sebi-96073"]}
+{"query": "concurrent audit commercial banks", "expect": ["rbi-13644"]}
+{"query": "responsible use of artificial intelligence in finance", "expect": ["rbi-13782"]}
+{"query": "swap facility for ECB", "expect": ["rbi-13469"]}
+{"query": "settlement of administrative and civil proceedings", "expect": ["sebi-105126"]}
+{"query": "how often should KYC of FPIs be reviewed", "expect": ["sebi-105504"]}
+{"query": "compounding of FEMA contraventions by regional offices", "expect": ["rbi-13745"]}
+{"query": "accounts of non-resident banks", "expect": ["rbi-13693"]}
+{"query": "social stock exchange framework", "expect": ["sebi-99166"]}
+{"query": "novation of OTC derivative contracts", "expect": ["rbi-13706"]}
+{"query": "SAST takeover regulations", "expect": ["sebi-98643"]}
+{"query": "research analysts call records of institutional clients", "expect": ["sebi-105400"]}
+{"query": "portfolio managers master circular", "expect": ["sebi-95347"]}
+{"query": "cyber resilience for non-bank payment system operators", "expect": ["rbi-13751"]}
+{"query": "cassette swaps in ATMs", "expect": ["rbi-13717"]}
+{"query": "lead bank scheme", "expect": ["rbi-13521"]}
+{"query": "NDS-OM access criteria", "expect": ["rbi-13376"]}
+{"query": "authorisation to operate a payment system", "expect": ["rbi-13502"]}
+{"query": "investment adviser master circular", "expect": ["sebi-94821"]}
+{"query": "trade receivables discounting system TReDS", "expect": ["rbi-13526"]}
+{"query": "minimum capital for market risk banks", "expect": ["rbi-13705"]}
+{"query": "standing liquidity facility primary dealers", "expect": ["rbi-13726"]}
+{"query": "accredited investors framework review", "expect": ["sebi-105618"]}
+{"query": "KYC for NRI individual clients of brokers", "expect": ["sebi-105603"]}
+{"query": "note sorting machines", "expect": ["rbi-13723"]}
+{"query": "REIT regulations", "expect": ["sebi-105376"]}
+{"query": "reward to informants in recovery proceedings", "expect": ["sebi-68778"]}
+{"query": "NBFC auditor report directions", "expect": ["rbi-13585"]}
+{"query": "RBI/2026-27/338", "expect": ["rbi-13793"]}
+{"query": "business correspondents for rural co-operative banks", "expect": ["rbi-13793"]}
+{"query": "common advertisement code for regulated entities", "expect": ["sebi-106360"]}

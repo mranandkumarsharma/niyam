@@ -1,0 +1,30 @@
+# Niyam on Cloudflare's free plan: one Worker (pages, API, agents, MCP,
+# alerts cron), static assets, and one D1 database.
+name = "niyam"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "niyam"
+# Replace with the id printed by `npx wrangler d1 create niyam` before deploying.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "../schema"
+
+[vars]
+SITE_URL = "http://localhost:8787"
+SITE_NAME = "Niyam"
+# Questions per day answered with the site's own LLM key (if LLM_API_KEY is
+# set). Users can always bring their own key.
+ASK_DAILY_LIMIT = "100"
+
+# Secrets (set with `npx wrangler secret put NAME`), all optional:
+#   LLM_API_KEY, LLM_BASE_URL, LLM_MODEL       site key for Ask Niyam
+#   TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET alerts bot
+
+[triggers]
+crons = ["*/30 * * * *"]

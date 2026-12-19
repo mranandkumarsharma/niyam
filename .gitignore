@@ -1,0 +1,24 @@
+# data produced locally by the crawler
+/data/
+*.sqlite
+*.sqlite-journal
+
+# build output
+/crawler/bin/
+/web/dist/
+/worker/dist/
+node_modules/
+__pycache__/
+.venv/
+
+# secrets
+.env
+.env.*
+.dev.vars
+
+.DS_Store
+/bin/
+/logs/
+
+# wrangler local state
+worker/.wrangler/

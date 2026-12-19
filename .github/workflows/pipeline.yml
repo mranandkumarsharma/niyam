@@ -1,0 +1,96 @@
+# Crawl the regulators, enrich, and publish changes to the website's D1
+# database. Runs on GitHub's free runners (public repositories have no minute
+# limit). The pipeline's SQLite database is kept between runs as an asset of
+# a GitHub release named "data", so nothing is paid for.
+name: pipeline
+
+on:
+  schedule:
+    - cron: "17 */6 * * *" # every 6 hours
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: "Older documents to walk back through per source"
+        default: "300"
+      max_rows:
+        description: "Row budget for this publish (D1 free plan: 100000 rows written per day)"
+        default: "22000"
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+permissions:
+  contents: write # to keep the database in the "data" release
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      LLM_KEY: ${{ secrets.NIYAM_LLM_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Install PDF and OCR tools
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-hin zstd
+
+      - name: Restore the pipeline database
+        run: |
+          mkdir -p data
+          if gh release view data >/dev/null 2>&1; then
+            gh release download data --pattern 'niyam.db.zst' --dir data || true
+            gh release download data --pattern 'export-state.txt' --dir data || true
+          fi
+          if [ -f data/niyam.db.zst ]; then zstd -d --rm data/niyam.db.zst -o data/niyam.db; else echo "Starting with an empty database"; fi
+
+      - name: Build
+        run: go build -o bin/niyam ./cmd/niyam
+
+      - name: Crawl
+        env:
+          NIYAM_CONTACT_URL: ${{ vars.NIYAM_CONTACT_URL }}
+        run: ./bin/niyam crawl --backfill "${{ inputs.backfill || '300' }}" --max-new 600 --refresh 20 --time-limit 4h
+
+      - name: Generate summaries (optional, needs NIYAM_LLM_API_KEY)
+        if: env.LLM_KEY != ''
+        env:
+          NIYAM_LLM_API_KEY: ${{ secrets.NIYAM_LLM_API_KEY }}
+          NIYAM_LLM_BASE_URL: ${{ vars.NIYAM_LLM_BASE_URL }}
+          NIYAM_LLM_MODEL: ${{ vars.NIYAM_LLM_MODEL }}
+        run: ./bin/niyam summarize --limit 40
+
+      - run: ./bin/niyam stats
+
+      # The export cursor only advances (export-state.txt) after D1 accepted
+      # the changes, so a failed publish is retried by the next run.
+      - name: Export changes for D1
+        run: |
+          cp data/export-state.txt data/export-state.next 2>/dev/null || true
+          ./bin/niyam export --out data/export.sql --state data/export-state.next --max-rows "${{ inputs.max_rows || '22000' }}"
+
+      - name: Publish to Cloudflare D1
+        if: env.CF_TOKEN != ''
+        working-directory: worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CI: "true"
+        run: |
+          npm ci
+          npx wrangler d1 migrations apply niyam --remote
+          npx wrangler d1 execute niyam --remote --file ../data/export.sql
+          mv ../data/export-state.next ../data/export-state.txt
+
+      - name: Save the pipeline database
+        if: always()
+        run: |
+          gh release view data >/dev/null 2>&1 || gh release create data --title "Pipeline data" --notes "Niyam's pipeline database, updated by the pipeline workflow. Not a software release."
+          zstd -q -19 -T0 data/niyam.db -o data/niyam.db.zst
+          files="data/niyam.db.zst"
+          [ -f data/export-state.txt ] && files="$files data/export-state.txt"
+          gh release upload data $files --clobber
